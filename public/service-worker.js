@@ -1,16 +1,18 @@
-const SHELL_CACHE = 'bookprep-shell-v1';
+const CACHE_PREFIX = 'bookprep-shell-';
+const SHELL_CACHE = `${CACHE_PREFIX}v2`;
 
 // Static files that make up the app shell
 const SHELL_ASSETS = [
-  '/',
-  '/index.html',
-  '/styles.css',
-  '/main.js',
-  '/manifest.json',
-  '/icons/icon.svg',
-  '/favicon-32.png',
-  '/favicon-192.png',
-];
+  './',
+  'index.html',
+  'styles.css',
+  'main.js',
+  'manifest.json',
+  'icons/icon.svg',
+  'favicon-32.png',
+  'favicon-192.png',
+  'favicon-512.png',
+].map(path => new URL(path, self.registration.scope).href);
 
 // ── Install: pre-cache the shell ─────────────────────────
 self.addEventListener('install', event => {
@@ -25,7 +27,9 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== SHELL_CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys
+        .filter(key => key.startsWith(CACHE_PREFIX) && key !== SHELL_CACHE)
+        .map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -33,18 +37,11 @@ self.addEventListener('activate', event => {
 // ── Fetch ─────────────────────────────────────────────────
 self.addEventListener('fetch', event => {
   const { request } = event;
-  if (request.method !== 'GET') return; // never cache uploads / API mutations
-
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  // App shell: cache-first, falling back to network (and caching the result)
+  // BookPrep may share an origin with another site. Cache only this app's shell.
+  if (request.method !== 'GET' || !SHELL_ASSETS.includes(request.url)) return;
   event.respondWith(
-    caches.match(request)
-      .then(cached => cached || fetch(request).then(res => {
-        const clone = res.ok ? res.clone() : null;
-        if (clone) caches.open(SHELL_CACHE).then(c => c.put(request, clone));
-        return res;
-      }))
+    caches.open(SHELL_CACHE)
+      .then(cache => cache.match(request))
+      .then(cached => cached || fetch(request))
   );
 });

@@ -204,7 +204,7 @@ async function handleFile(file) {
   form.append('file', file);
 
   try {
-    const res = await fetch('/upload', {
+    const res = await fetch('upload', {
       method: 'POST',
       body: form
     });
@@ -277,7 +277,7 @@ async function resetMetadata() {
   if (!confirm('Reset all metadata to original values?')) return;
 
   try {
-    const res = await fetch('/reset', {
+    const res = await fetch('reset', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sessionId })
@@ -352,7 +352,7 @@ async function validateLanguage() {
   
   languageValidationTimeout = setTimeout(async () => {
     try {
-      const res = await fetch(`/validate-language?code=${encodeURIComponent(code)}`);
+      const res = await fetch(`validate-language?code=${encodeURIComponent(code)}`);
       const result = await res.json();
       
       if (result.warning) {
@@ -385,7 +385,7 @@ async function normalizeMetadata() {
   const metadata = getCurrentMetadata();
   
   try {
-    const res = await fetch('/normalize', {
+    const res = await fetch('normalize', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ metadata })
@@ -435,7 +435,7 @@ async function optimizeCover() {
   btn.textContent = '⏳ Processing...';
   
   try {
-    const res = await fetch('/optimize-cover', {
+    const res = await fetch('optimize-cover', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cover: currentCoverData })
@@ -471,7 +471,7 @@ async function lookupISBN() {
   document.getElementById('lookupText').innerHTML = '<span class="spinner"></span> Looking up...';
 
   try {
-    const res = await fetch(`/lookup-isbn?isbn=${encodeURIComponent(isbn)}`);
+    const res = await fetch(`lookup-isbn?isbn=${encodeURIComponent(isbn)}`);
     const data = await res.json();
 
     if (data.candidates && data.candidates.length > 0) {
@@ -513,7 +513,7 @@ async function searchByTitle() {
   document.getElementById('searchText').innerHTML = '<span class="spinner"></span> Searching...';
 
   try {
-    const res = await fetch(`/search-title?title=${encodeURIComponent(title)}`);
+    const res = await fetch(`search-title?title=${encodeURIComponent(title)}`);
     const data = await res.json();
 
     if (data.candidates && data.candidates.length > 0) {
@@ -709,7 +709,7 @@ async function showCoverSearch() {
     if (title) params.append('query', title);
     if (isbn) params.append('isbn', isbn);
     
-    const res = await fetch(`/search-covers?${params}`);
+    const res = await fetch(`search-covers?${params}`);
     const data = await res.json();
     
     if (data.covers && data.covers.length > 0) {
@@ -789,7 +789,7 @@ async function selectCover(url) {
   closeCoverModal();
   
   try {
-    const res = await fetch('/fetch-cover', {
+    const res = await fetch('fetch-cover', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url, optimize: true })
@@ -999,7 +999,7 @@ async function downloadEPUB() {
   try {
     const metadata = getCurrentMetadata();
     
-    const res = await fetch('/download', {
+    const res = await fetch('download', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
